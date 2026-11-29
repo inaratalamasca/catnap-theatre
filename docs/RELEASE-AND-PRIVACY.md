@@ -1,6 +1,6 @@
 # Release and privacy · 0.5.0 early access
 
-Published source and an unpacked-extension download are available through the [0.5.0 release](https://github.com/inaratalamasca/catnap-theatre/releases/tag/v0.5.0). There is no Chrome Web Store listing or supported Firefox package. Ina has reported successful standalone 0.5.0 use in Brave; isolated checks cover the toolbar icons and presentation controls. See [acceptance](ACCEPTANCE.md) for the remaining broader rehearsal.
+This privacy record applies to the archived [0.5.0 release](https://github.com/inaratalamasca/catnap-theatre/releases/tag/v0.5.0). There is no Chrome Web Store listing or supported Firefox package. Ina has reported successful standalone 0.5.0 use in Brave; isolated checks cover the toolbar icons and presentation controls. See [acceptance](ACCEPTANCE.md) for the remaining broader rehearsal.
 
 ## Local presentation
 
