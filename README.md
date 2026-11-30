@@ -1,8 +1,8 @@
 # Catnap Theatre Community
 
-**Community 0.10.4** is the current working development build for desktop Chrome and Brave. Open a Suno playlist and give it a stage with cover art, lyrics and visuals.
+**Community 0.10.9** is the current working development build for desktop Chrome and Brave. Open a Suno playlist and give it a stage with cover art, lyrics and visuals.
 
-**[Install guide](https://catnapradio.com/theatre/install/community/) · [Download ZIP](https://github.com/inaratalamasca/catnap-theatre/releases/download/v0.10.4-community-preview/Catnap-Theatre-Community-v0.10.4.zip) · [GitHub release](https://github.com/inaratalamasca/catnap-theatre/releases/tag/v0.10.4-community-preview)**
+**[Install guide](https://catnapradio.com/theatre/install/community/) · [Download ZIP](https://github.com/inaratalamasca/catnap-theatre/releases/download/v0.10.9-community-preview/Catnap-Theatre-Community-v0.10.9.zip) · [GitHub release](https://github.com/inaratalamasca/catnap-theatre/releases/tag/v0.10.9-community-preview)**
 
 ## Install
 
@@ -24,7 +24,7 @@ Community uses Suno's existing player and keeps its preferences and visuals in t
 
 ## Source and project links
 
-- [Community 0.10.4 source and data use](releases/community-0.10.4/README.md)
+- [Community 0.10.9 source and data use](releases/community-0.10.9/README.md)
 - [Catnap project overview](https://github.com/inaratalamasca/catnap-studio)
 - [AIU inbox walkthrough](https://github.com/inaratalamasca/aiu-inbox-playlist-guide)
 - [Earlier release history](https://github.com/inaratalamasca/catnap-theatre/releases)

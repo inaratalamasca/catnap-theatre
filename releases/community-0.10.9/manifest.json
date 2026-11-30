@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Catnap Theatre Community",
-  "version": "0.10.4",
+  "version": "0.10.9",
   "description": "A Suno playlist theatre with artwork, lyrics, saved local visuals and a background visualizer.",
   "permissions": [
     "storage"
