@@ -95,7 +95,9 @@
 #${LAUNCH_ID} {
   all: initial !important; display: inline-flex !important; align-items: center !important; gap: 9px !important;
   box-sizing: border-box !important; position: fixed !important; z-index: 2147483640 !important;
-  right: 25px !important; bottom: 104px !important; padding: 10px 14px !important;
+  right: 25px !important; padding: 10px 14px !important;
+  /* Leave room for Suno's volume slider above the player. */
+  bottom: min(204px, calc(100vh - 64px)) !important;
   border: 1px solid rgba(195,148,244,.38) !important; border-radius: 999px !important;
   background: rgba(17,14,29,.94) !important; backdrop-filter: blur(16px) !important;
   color: #f4eafa !important; font: 600 13px/1.2 system-ui,sans-serif !important;
