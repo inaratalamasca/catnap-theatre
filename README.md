@@ -24,7 +24,7 @@ Community uses Suno's existing player and keeps its preferences and visuals in t
 
 ## Stream Check for Windows
 
-Use [Stream Check](https://catnapradio.com/theatre/stream-check/) if Discord stream audio cuts out or changes speed. Run it alongside the stream, mark glitches, then save the report. [Source and build instructions](tools/stream-check/README.md).
+Use [Stream Check](https://catnapradio.com/theatre/stream-check/) when Discord audio cuts out or changes speed. Check in your browser or use the Windows app for PC readings. Mark glitches as you stream and save a report you can share. [Source and build instructions](tools/stream-check/README.md).
 
 ## Source and project links
 

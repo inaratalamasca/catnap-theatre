@@ -1,5 +1,9 @@
 using System;
 using System.Linq;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Windows.Forms;
 using System.Diagnostics;
 using System.Threading;
 using StreamCheck;
@@ -17,6 +21,7 @@ static class ReportSmoke
         if (actual.Contains(unexpected)) throw new Exception("Unexpected report detail: " + unexpected);
     }
 
+    [STAThread]
     static void Main(string[] args)
     {
         var empty = Report.Build(Start, Start, new Sample[0], new Mark[0], "Windows 11", "1.0.0");
@@ -55,7 +60,76 @@ static class ReportSmoke
         Contains(blockedRouter, "Router ping: no replies (18 attempts, 0 unavailable). ICMP may be filtered");
         Excludes(blockedRouter, "Router missed");
         Console.WriteLine("Passed: empty run, baseline, unavailable probes, blocked ICMP, correlated spikes, both marker paths.");
+        CheckDashboard();
         if (args.Contains("--live")) CheckWindowsSampler();
+        int screenshotFlag = Array.IndexOf(args, "--screenshots");
+        if (screenshotFlag >= 0) CaptureScreenshots(args[screenshotFlag + 1]);
+    }
+
+    static Sample[] DemoSamples(bool shaky)
+    {
+        return Enumerable.Range(0, 5).Select(i => new Sample
+        {
+            Time = Start.AddSeconds(i * 2), Elapsed = i * 2, Link = "Wi-Fi/Up",
+            Router = Reply(2), Cloudflare = Reply(shaky ? 178 : 24),
+            Google = Reply(shaky ? 195 : 28), Cpu = shaky ? 37 : 22, Core = 45,
+            FreeMiB = 4530, Memory = shaky ? 68 : 48, Audio = AudioState.Present
+        }).ToArray();
+    }
+
+    static ServiceReading[] DemoSites()
+    {
+        var json = "{\"components\":[{\"name\":\"Voice\",\"status\":\"operational\"}," +
+            "{\"name\":\"API\",\"status\":\"operational\"},{\"name\":\"Web\",\"status\":\"operational\"}]}";
+        return new[]
+        {
+            new ServiceReading { Site = ServiceChecks.Discord, Code = 200 },
+            new ServiceReading { Site = ServiceChecks.StatusFeed, Code = 200, DiscordStatus = ServiceChecks.ParseDiscordStatus(json) }
+        };
+    }
+
+    static void CheckDashboard()
+    {
+        var sites = DemoSites();
+        Contains(sites[1].DiscordStatus, "Voice=operational");
+        var steady = DashboardState.Read(DemoSamples(false), sites, 8);
+        if (steady.Headline != "Looks steady" || steady.Memory != 48) throw new Exception("Healthy dashboard.");
+        var shaky = DashboardState.Read(DemoSamples(true), sites, 8);
+        if (shaky.Internet.Signal != Signal.Caution || shaky.Router.Signal != Signal.Good)
+            throw new Exception("Upstream condition misclassified.");
+        var outage = new[] { sites[0], new ServiceReading { Site = ServiceChecks.StatusFeed, DiscordStatus = "Voice=major_outage" } };
+        if (DashboardState.Read(DemoSamples(false), outage, 8).Discord.Signal != Signal.Bad)
+            throw new Exception("Discord outage not shown.");
+        var full = Report.Build(Start, Start.AddSeconds(8), DemoSamples(false), new Mark[0], "Windows", "1.1.0", sites);
+        Contains(full, "Voice=operational");
+        Contains(full, "48% used");
+        Console.WriteLine("Passed: dashboard lights, service status and Markdown data.");
+    }
+
+    static void CaptureScreenshots(string directory)
+    {
+        Directory.CreateDirectory(directory);
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        using (var app = new MainWindow(preview: true))
+        {
+            app.Show();
+            Application.DoEvents();
+            foreach (bool shaky in new[] { false, true })
+            {
+                app.Present(DashboardState.Read(DemoSamples(shaky), DemoSites(), 8), TimeSpan.FromSeconds(shaky ? 92 : 54));
+                if (shaky) app.AddMark("Listener reported a glitch");
+                app.Refresh();
+                using (var screenshot = new Bitmap(app.Width, app.Height))
+                {
+                    app.DrawToBitmap(screenshot, new Rectangle(Point.Empty, screenshot.Size));
+                    screenshot.Save(Path.Combine(directory, shaky ? "stream-check-shaky.png" : "stream-check-steady.png"),
+                        ImageFormat.Png);
+                }
+            }
+            app.Close();
+        }
+        Console.WriteLine("Captured two screenshots of the Windows app with sample readings.");
     }
 
     static void CheckWindowsSampler()
