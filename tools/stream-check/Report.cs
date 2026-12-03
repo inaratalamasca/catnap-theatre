@@ -115,7 +115,7 @@ namespace StreamCheck
             var probes = Enumerable.Range(0, ProbeNames.Length).Select(i => ProbeResults(samples, i)).ToArray();
             result.AppendLine("# Catnap Radio Stream Check · " + version);
             result.AppendLine(system);
-            result.AppendLine("Started " + Timestamp(start) + "   Finished " + Timestamp(end));
+            result.AppendLine("Started " + Timestamp(start) + "   Report saved " + Timestamp(end));
             result.AppendLine(samples.Length + " samples (about every 2 seconds)   |   " + marks.Length + " glitch marks");
             if (samples.Length < 10) result.AppendLine("Short run. Aim for at least a minute while streaming.");
             result.AppendLine();

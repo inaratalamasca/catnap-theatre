@@ -88,7 +88,7 @@ namespace StreamCheck
             BackColor = Midnight;
             ForeColor = Ink;
             KeyPreview = true;
-            using (var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath))
+            using (var icon = Icon.ExtractAssociatedIcon(typeof(Program).Assembly.Location))
                 if (icon != null) Icon = (Icon)icon.Clone();
 
             logo = new PictureBox { SizeMode = PictureBoxSizeMode.Zoom, Bounds = new Rectangle(20, 16, 72, 72) };
