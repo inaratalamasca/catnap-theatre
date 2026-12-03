@@ -109,6 +109,12 @@ static class ReportSmoke
     static void CaptureScreenshots(string directory)
     {
         Directory.CreateDirectory(directory);
+        string submission = ReportSubmission.Build(Start, Start.AddSeconds(55), DemoSamples(false),
+            new[] { new Mark { Time = Start.AddSeconds(8), Elapsed = 8, Who = "Listener reported a glitch" } },
+            DemoSites(), "Windows 11 24H2 (build 26100.4082) | 8 logical CPUs");
+        Contains(submission, ""edition":"windows"");
+        Contains(submission, ""heardBy":"listener"");
+        File.WriteAllText(Path.Combine(directory, "windows-report-fixture.json"), submission);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         using (var app = new MainWindow(preview: true))

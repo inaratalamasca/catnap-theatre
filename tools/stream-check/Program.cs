@@ -6,6 +6,7 @@ using System.Drawing.Drawing2D;
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
@@ -20,8 +21,8 @@ namespace StreamCheck
 {
     static class Program
     {
-        // Change summary 1.1.0: Catnap dashboard, public HTTPS checks and Markdown reports.
-        public const string Version = "1.1.0";
+        // Change summary 1.2.0: optional report submission and a Catnap receipt code.
+        public const string Version = "1.2.0";
 
         [STAThread]
         static void Main()
@@ -71,7 +72,8 @@ namespace StreamCheck
         readonly Label clock, headline, hint, feedback;
         readonly SignalCard router, internet, discord;
         readonly MeterCard cpu, memory;
-        readonly Button local, listener, save;
+        readonly Button local, listener, send, save;
+        string pendingUpload;
         readonly PictureBox logo;
 
         public MainWindow(bool preview = false)
@@ -119,12 +121,15 @@ namespace StreamCheck
 
             local = Action("I heard a glitch", 24, 390, 324, PanelFill, Ink);
             listener = Action("A listener heard a glitch", 360, 390, 324, PanelFill, Ink);
-            save = Action("Save report", 24, 454, 204, Lavender, Midnight);
-            feedback = LabelAt("0 glitches marked", 245, 454, 437, 49, 10, Muted, false);
-            Controls.AddRange(new Control[] { local, listener, save, feedback });
+            send = Action("Send report", 24, 454, 186, Lavender, Midnight);
+            save = Action("Save a copy", 222, 454, 138, PanelFill, Ink);
+            feedback = LabelAt("0 glitches marked", 374, 453, 307, 48, 10, Muted, false);
+            var privacy = LabelAt("Sent reports go to Catnap support and are kept for 14 days.", 24, 504, 655, 21, 9, Muted, false);
+            Controls.AddRange(new Control[] { local, listener, send, save, feedback, privacy });
 
             local.Click += (sender, args) => AddMark("Host heard the glitch");
             listener.Click += (sender, args) => AddMark("Listener reported a glitch");
+            send.Click += async (sender, args) => await SendReportAsync();
             save.Click += (sender, args) => SaveReport();
             KeyDown += (sender, args) =>
             {
@@ -179,7 +184,7 @@ namespace StreamCheck
             services.Stop();
             local.Enabled = listener.Enabled = false;
             clock.Text = "Check finished";
-            hint.Text = "Save your report.";
+            hint.Text = "Send your report to Catnap.";
         }
 
         internal void Present(DashboardState state, TimeSpan elapsed)
@@ -196,8 +201,37 @@ namespace StreamCheck
 
         internal void AddMark(string who)
         {
+            pendingUpload = null;
             marks.Add(new Mark { Time = DateTimeOffset.Now, Elapsed = capture.Clock.Elapsed.TotalSeconds, Who = who });
-            feedback.Text = marks.Count == 1 ? "1 glitch marked" : marks.Count + " glitches marked";
+            feedback.Text = marks.Count == 1 ? "1 marked. Click Send report." : marks.Count + " marked. Click Send report.";
+        }
+
+        async Task SendReportAsync()
+        {
+            send.Enabled = false;
+            feedback.Text = "Sending report…";
+            try
+            {
+                string body = pendingUpload;
+                if (body == null)
+                {
+                    var samples = capture.Snapshot();
+                    var markers = marks.ToArray();
+                    var siteChecks = services.Snapshot();
+                    var saved = DateTimeOffset.Now;
+                    body = await Task.Run(() => ReportSubmission.Build(capture.Started, saved, samples, markers,
+                        siteChecks, Program.WindowsInfo()));
+                    if (markers.Length == marks.Count) pendingUpload = body;
+                }
+                string code = await ReportSubmission.SendAsync(body);
+                if (pendingUpload == body) pendingUpload = null;
+                if (!IsDisposed) feedback.Text = "Sent to Catnap. Code: " + code;
+            }
+            catch (Exception)
+            {
+                if (!IsDisposed) feedback.Text = "Couldn't send. Try again or save a copy.";
+            }
+            finally { if (!IsDisposed) send.Enabled = true; }
         }
 
         void SaveReport()
@@ -214,7 +248,7 @@ namespace StreamCheck
                 feedback.Text = "Couldn't save. Try again.";
                 return;
             }
-            feedback.Text = "Report saved. Send the highlighted file.";
+            feedback.Text = "Copy saved to your computer.";
             try
             {
                 Process.Start(new ProcessStartInfo
