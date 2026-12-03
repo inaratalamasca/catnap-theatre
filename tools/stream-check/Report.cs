@@ -83,7 +83,7 @@ namespace StreamCheck
                 Path.GetTempPath()
             };
             string name = "Stream-Check-Report-" + time.ToString("yyyyMMdd-HHmmss", Culture) +
-                "-" + Guid.NewGuid().ToString("N").Substring(0, 6) + ".txt";
+                "-" + Guid.NewGuid().ToString("N").Substring(0, 6) + ".md";
             foreach (string folder in folders.Where(f => !string.IsNullOrEmpty(f)).Distinct())
             {
                 string path = Path.Combine(folder, name);
@@ -109,17 +109,17 @@ namespace StreamCheck
         }
 
         public static string Build(DateTimeOffset start, DateTimeOffset end, Sample[] samples, Mark[] marks,
-            string system, string version)
+            string system, string version, ServiceReading[] services = null)
         {
             var result = new StringBuilder();
             var probes = Enumerable.Range(0, ProbeNames.Length).Select(i => ProbeResults(samples, i)).ToArray();
-            result.AppendLine("STREAM CHECK REPORT  |  " + version);
+            result.AppendLine("# Catnap Radio Stream Check · " + version);
             result.AppendLine(system);
-            result.AppendLine("Started " + Timestamp(start) + "   Finished " + Timestamp(end));
+            result.AppendLine("Started " + Timestamp(start) + "   Report saved " + Timestamp(end));
             result.AppendLine(samples.Length + " samples (about every 2 seconds)   |   " + marks.Length + " glitch marks");
             if (samples.Length < 10) result.AppendLine("Short run. Aim for at least a minute while streaming.");
             result.AppendLine();
-            result.AppendLine("WHAT WINDOWS SAW");
+            result.AppendLine("## WHAT WINDOWS SAW");
             for (int i = 0; i < probes.Length; i++)
                 result.AppendLine(ProbeNames[i] + " ping: " + probes[i].Description);
             result.AppendLine("IPv4 adapter: " + (samples.Length == 0 ? "unavailable" :
@@ -144,7 +144,7 @@ namespace StreamCheck
             result.AppendLine("Slow or incomplete collector samples: " + samples.Count(s => s.CollectorSlow) + ".");
             result.AppendLine();
 
-            result.AppendLine("GLITCH MARKS");
+            result.AppendLine("## GLITCH MARKS");
             if (marks.Length == 0) result.AppendLine("No marks. The timeline can also be matched to a listener's clock time.");
             foreach (var mark in marks)
             {
@@ -158,7 +158,28 @@ namespace StreamCheck
                 }
             }
             result.AppendLine();
-            result.AppendLine("HOW TO READ THIS");
+            result.AppendLine("## Public site checks");
+            result.AppendLine();
+            result.AppendLine("These checks test public HTTPS responses. They do not sign in, check uploader authorization, or measure live media transport.");
+            result.AppendLine();
+            if (services == null || services.Length == 0)
+                result.AppendLine("No completed HTTPS round before this report was saved.");
+            else
+            {
+                result.AppendLine("```text");
+                foreach (var site in services)
+                    result.AppendLine(Timestamp(site.Time) + "  " + site.Site + " | HTTP " + (site.Code?.ToString() ?? "n/a") +
+                        " | " + site.Milliseconds + " ms" + (site.Failure == null ? "" : " | " + site.Failure) +
+                        (site.DiscordStatus == null ? "" : " | published " + site.DiscordStatus));
+                result.AppendLine("```");
+            }
+            result.AppendLine();
+            result.AppendLine("## HOW TO READ THIS");
+            result.AppendLine();
+            result.AppendLine("For a human or AI diagnosis, match glitch timestamps to the samples and note which findings support");
+            result.AppendLine("a PC, router, upstream, or service issue. State where the evidence is inconclusive and suggest one");
+            result.AppendLine("next test that separates the most likely causes. Treat an isolated slow or missed ping as weak evidence.");
+            result.AppendLine();
             result.AppendLine("A mark records when you clicked. A listener hears the stream after a delay, so look just before the mark too.");
             result.AppendLine("Router trouble near a mark puts the local link in focus. Router steady with both public probes");
             result.AppendLine("showing trouble puts the upstream path in focus, especially when both targets use the same adapter.");
@@ -169,11 +190,15 @@ namespace StreamCheck
             result.AppendLine("If local Suno playback is clean during listener glitches, replay the same song to the same");
             result.AppendLine("listener in Discord's Windows app while leaving Suno in the same browser. Compare both reports.");
             result.AppendLine();
-            result.AppendLine("TIMELINE");
+            result.AppendLine("## TIMELINE");
+            result.AppendLine();
             result.AppendLine("Apps shows browser/Discord/audio-engine CPU as a share of PC capacity. n/a means unavailable.");
             result.AppendLine("The checker sends tiny pings to the router, 1.1.1.1 and 8.8.8.8. It captures no audio or browser data.");
+            result.AppendLine();
+            result.AppendLine("```text");
             foreach (var sample in samples)
                 result.AppendLine(Timestamp(sample.Time) + "  " + Detail(sample) + Flags(sample, probes));
+            result.AppendLine("```");
             return result.ToString();
         }
 
@@ -202,8 +227,8 @@ namespace StreamCheck
             switch (probe.State)
             {
                 case ProbeState.Reply: return probe.Milliseconds + "ms";
-                case ProbeState.NoReply: return "no reply";
-                default: return "n/a";
+                case ProbeState.NoReply: return probe.Result == null ? "no reply" : "no reply (" + probe.Result + ")";
+                default: return probe.Result == null ? "n/a" : "n/a (" + probe.Result + ")";
             }
         }
 
@@ -211,7 +236,8 @@ namespace StreamCheck
         {
             return "router " + Show(s.Router) + " | CF " + Show(s.Cloudflare) + " | Google " + Show(s.Google) +
                 " | CPU " + Number(s.Cpu, "%") + " / core " + Number(s.Core, "%") +
-                " | RAM free " + (s.FreeMiB.HasValue ? s.FreeMiB + " MiB" : "n/a") +
+                " | RAM " + (s.Memory.HasValue ? s.Memory + "% used" : "n/a") +
+                ", " + (s.FreeMiB.HasValue ? s.FreeMiB + " MiB free" : "free memory n/a") +
                 " | " + s.Link + " " + Number(s.Up, " up") + "/" + Number(s.Down, " down") + " Mbps" +
                 " | adapter err/drop " + (s.Errors.HasValue ? s.Errors.ToString() : "n/a") + "/" +
                 (s.Discards.HasValue ? s.Discards.ToString() : "n/a") +

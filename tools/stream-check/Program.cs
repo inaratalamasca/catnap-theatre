@@ -2,23 +2,26 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Stream Check")]
-[assembly: AssemblyDescription("Windows stream audio diagnostic")]
-[assembly: AssemblyProduct("Stream Check")]
+[assembly: AssemblyTitle("Catnap Radio Stream Check")]
+[assembly: AssemblyDescription("Catnap Radio Windows stream audio diagnostic")]
+[assembly: AssemblyProduct("Catnap Radio Stream Check")]
 [assembly: AssemblyVersion(StreamCheck.Program.Version)]
 [assembly: AssemblyFileVersion(StreamCheck.Program.Version)]
+[assembly: InternalsVisibleTo("ReportSmoke")]
 
 namespace StreamCheck
 {
     static class Program
     {
-        // Change summary 1.0.0: Windows sampling, local/listener markers and a shareable report.
-        public const string Version = "1.0.0";
+        // Change summary 1.1.0: Catnap dashboard, public HTTPS checks and Markdown reports.
+        public const string Version = "1.1.0";
 
         [STAThread]
         static void Main()
@@ -37,8 +40,8 @@ namespace StreamCheck
                     int build;
                     if (key != null && int.TryParse(Convert.ToString(key.GetValue("CurrentBuildNumber")), out build))
                     {
-                        var release = Convert.ToString(key.GetValue("DisplayVersion"));
                         string family = build >= 22000 ? "Windows 11" : build >= 10240 ? "Windows 10" : "Windows";
+                        var release = Convert.ToString(key.GetValue("DisplayVersion"));
                         return family + (string.IsNullOrWhiteSpace(release) ? "" : " " + release) + " (build " +
                             build + "." + Convert.ToString(key.GetValue("UBR", 0)) + ") | " +
                             Environment.ProcessorCount + " logical CPUs";
@@ -46,181 +49,172 @@ namespace StreamCheck
                 }
             }
             catch (Exception) { }
-            return "Windows build details unavailable | " + Environment.ProcessorCount + " logical CPUs";
+            return "Windows build unavailable | " + Environment.ProcessorCount + " logical CPUs";
         }
     }
 
     sealed class MainWindow : Form
     {
-        static readonly Color Dark = Color.FromArgb(17, 38, 47);
-        static readonly Color Ink = Color.FromArgb(23, 41, 47);
-        static readonly Color Slate = Color.FromArgb(78, 100, 107);
-        static readonly Color Teal = Color.FromArgb(5, 105, 91);
-        static readonly Color Mist = Color.FromArgb(226, 242, 238);
+        internal static readonly Color Midnight = Color.FromArgb(18, 13, 31);
+        internal static readonly Color PanelFill = Color.FromArgb(35, 25, 54);
+        internal static readonly Color Ink = Color.FromArgb(246, 238, 255);
+        internal static readonly Color Muted = Color.FromArgb(193, 178, 214);
+        internal static readonly Color Lavender = Color.FromArgb(213, 177, 255);
+        internal static readonly Color Mint = Color.FromArgb(96, 236, 201);
+        internal static readonly Color Amber = Color.FromArgb(255, 202, 115);
+        internal static readonly Color Rose = Color.FromArgb(255, 131, 168);
 
         readonly StreamCapture capture = new StreamCapture();
+        readonly ServiceChecks services = new ServiceChecks();
         readonly List<Mark> marks = new List<Mark>();
         readonly Timer timer = new Timer { Interval = 400 };
-        readonly Label status, instructions, feedback;
-        readonly Button local, listener, finish;
-        string path;
-        bool started;
+        readonly Label clock, headline, hint, feedback;
+        readonly SignalCard router, internet, discord;
+        readonly MeterCard cpu, memory;
+        readonly Button local, listener, save;
+        readonly PictureBox logo;
 
-        public MainWindow()
+        public MainWindow(bool preview = false)
         {
-            Text = "Stream Check";
-            ClientSize = new Size(508, 370);
-            MinimumSize = new Size(430, 410);
-            AutoScaleMode = AutoScaleMode.Dpi;
+            Text = "Stream Check · Catnap Radio";
             AutoScaleDimensions = new SizeF(96, 96);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            ClientSize = new Size(708, 533);
+            MinimumSize = new Size(490, 380);
+            MaximizeBox = false;
+            AutoScroll = true;
+            AutoScrollMinSize = ClientSize;
             StartPosition = FormStartPosition.CenterScreen;
-            BackColor = Color.White;
+            BackColor = Midnight;
             ForeColor = Ink;
-            Font = new Font("Segoe UI", 11);
             KeyPreview = true;
-            using (var executableIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath))
-                if (executableIcon != null) Icon = (Icon)executableIcon.Clone();
+            using (var icon = Icon.ExtractAssociatedIcon(typeof(Program).Assembly.Location))
+                if (icon != null) Icon = (Icon)icon.Clone();
 
-            var header = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top, Height = 100, BackColor = Dark, ColumnCount = 1, RowCount = 2,
-                Padding = new Padding(22, 13, 22, 13)
-            };
-            header.RowStyles.Add(new RowStyle(SizeType.Absolute, 43));
-            header.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            header.Controls.Add(MakeLabel("Stream Check", 23, Color.White, FontStyle.Bold), 0, 0);
-            status = MakeLabel("Starting the check...", 10, Color.FromArgb(174, 232, 220), FontStyle.Regular);
-            header.Controls.Add(status, 0, 1);
+            logo = new PictureBox { SizeMode = PictureBoxSizeMode.Zoom, Bounds = new Rectangle(20, 16, 72, 72) };
+            using (var stream = typeof(Program).Assembly.GetManifestResourceStream("CatnapRadio.Mark.png"))
+            using (var image = Image.FromStream(stream)) logo.Image = new Bitmap(image);
+            Controls.Add(logo);
+            Controls.Add(LabelAt("CATNAP RADIO", 101, 22, 230, 20, 9, Lavender, true));
+            Controls.Add(LabelAt("Stream Check", 98, 40, 350, 44, 25, Ink, true));
+            clock = LabelAt("Checking…", 514, 42, 168, 26, 10, Muted, false);
+            clock.TextAlign = ContentAlignment.MiddleRight;
+            Controls.Add(clock);
 
-            var body = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill, Padding = new Padding(22, 13, 22, 15), ColumnCount = 1, RowCount = 5
-            };
-            body.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            body.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
-            body.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
-            body.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
-            body.RowStyles.Add(new RowStyle(SizeType.Absolute, 50));
+            var banner = new Card { Bounds = new Rectangle(24, 101, 660, 94), Gradient = true };
+            headline = LabelAt("Checking your stream", 19, 10, 621, 40, 21, Ink, true);
+            hint = LabelAt("Go ahead and stream as usual.", 21, 51, 618, 27, 11, Muted, false);
+            banner.Controls.Add(headline);
+            banner.Controls.Add(hint);
+            Controls.Add(banner);
 
-            instructions = MakeLabel("Stream as usual. If the sound cuts out or changes speed, click the matching button.",
-                11, Ink, FontStyle.Regular);
-            instructions.AccessibleName = "Instructions";
-            body.Controls.Add(instructions, 0, 0);
+            router = new SignalCard("Router", 24);
+            internet = new SignalCard("Internet", 248);
+            discord = new SignalCard("Discord", 472);
+            Controls.AddRange(new Control[] { router, internet, discord });
 
-            local = MakeButton("I heard a glitch  (F8)", Mist, Ink);
-            listener = MakeButton("A listener heard a glitch  (F9)", Mist, Ink);
-            feedback = MakeLabel("Glitches marked: 0", 10, Slate, FontStyle.Regular);
-            finish = MakeButton("Finish and save report", Teal, Color.White);
-            body.Controls.Add(local, 0, 1);
-            body.Controls.Add(listener, 0, 2);
-            body.Controls.Add(feedback, 0, 3);
-            body.Controls.Add(finish, 0, 4);
+            cpu = new MeterCard("CPU", 24);
+            memory = new MeterCard("Memory", 360);
+            Controls.AddRange(new Control[] { cpu, memory });
 
+            local = Action("I heard a glitch", 24, 390, 324, PanelFill, Ink);
+            listener = Action("A listener heard a glitch", 360, 390, 324, PanelFill, Ink);
+            save = Action("Save report", 24, 454, 204, Lavender, Midnight);
+            feedback = LabelAt("0 glitches marked", 245, 454, 437, 49, 10, Muted, false);
+            Controls.AddRange(new Control[] { local, listener, save, feedback });
+
+            local.Click += (sender, args) => AddMark("Host heard the glitch");
+            listener.Click += (sender, args) => AddMark("Listener reported a glitch");
+            save.Click += (sender, args) => SaveReport();
             KeyDown += (sender, args) =>
             {
                 if (args.KeyCode == Keys.F8 && local.Enabled) local.PerformClick();
                 if (args.KeyCode == Keys.F9 && listener.Enabled) listener.PerformClick();
             };
-            local.Click += (sender, args) => AddMark("Host heard the glitch");
-            listener.Click += (sender, args) => AddMark("Listener reported a glitch");
-            finish.Click += (sender, args) => { if (path == null) Finish(); else ShowFile(); };
-            timer.Tick += (sender, args) => RefreshStatus();
-            Controls.Add(body);
-            Controls.Add(header);
-            Shown += (sender, args) =>
+            timer.Tick += (sender, args) => UpdateReadings();
+            if (!preview) Shown += (sender, args) =>
             {
-                try
-                {
-                    capture.Start();
-                    started = true;
-                    timer.Start();
-                    ActiveControl = null;
-                    RefreshStatus();
-                }
-                catch (Exception)
-                {
-                    status.Text = "Windows could not start monitoring.";
-                    local.Enabled = listener.Enabled = false;
-                }
+                capture.Start();
+                services.Start();
+                timer.Start();
+                ActiveControl = null;
             };
-            FormClosing += (sender, args) =>
+            FormClosed += (sender, args) =>
             {
-                if (started && path == null && args.CloseReason == CloseReason.UserClosing)
-                    args.Cancel = !Finish();
+                capture.Stop();
+                services.Stop();
+                timer.Dispose();
+                logo.Image.Dispose();
             };
-            FormClosed += (sender, args) => { capture.Stop(); timer.Dispose(); };
         }
 
-        static Label MakeLabel(string text, int fontSize, Color color, FontStyle style)
+        static Label LabelAt(string text, int x, int y, int width, int height, float size, Color color, bool bold)
         {
             return new Label
             {
-                Text = text, Dock = DockStyle.Fill, ForeColor = color,
-                Font = new Font("Segoe UI", fontSize, style), TextAlign = ContentAlignment.MiddleLeft,
-                Margin = Padding.Empty, AutoEllipsis = false, UseMnemonic = false
+                Text = text, Bounds = new Rectangle(x, y, width, height), ForeColor = color,
+                BackColor = Color.Transparent, UseMnemonic = false, TextAlign = ContentAlignment.MiddleLeft,
+                Font = new Font("Segoe UI", size, bold ? FontStyle.Bold : FontStyle.Regular)
             };
         }
 
-        static Button MakeButton(string text, Color background, Color foreground)
+        static Button Action(string text, int x, int y, int width, Color background, Color foreground)
         {
             var button = new Button
             {
-                Text = text, Dock = DockStyle.Fill, Margin = new Padding(0, 3, 0, 3),
-                BackColor = background, ForeColor = foreground, FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 11, FontStyle.Bold), UseVisualStyleBackColor = false
+                Text = text, Bounds = new Rectangle(x, y, width, 47), BackColor = background, ForeColor = foreground,
+                FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                UseVisualStyleBackColor = false, Cursor = Cursors.Hand
             };
-            button.FlatAppearance.BorderSize = 0;
+            button.FlatAppearance.BorderColor = background == Lavender ? Lavender : Color.FromArgb(83, 62, 117);
             return button;
         }
 
-        void AddMark(string who)
+        void UpdateReadings()
         {
-            var mark = new Mark { Time = DateTimeOffset.Now, Elapsed = capture.Clock.Elapsed.TotalSeconds, Who = who };
-            marks.Add(mark);
-            feedback.Text = mark.Time.ToString("HH:mm:ss") + " marked  |  " + marks.Count + " total";
-        }
-
-        void RefreshStatus()
-        {
-            if (capture.Clock.Elapsed >= StreamCapture.Limit)
-            {
-                Finish();
-                return;
-            }
-            TimeSpan elapsed = capture.Clock.Elapsed;
-            status.Text = (capture.Count == 0 ? "Starting the check" : "Checking in the background") +
-                "  |  " + (int)elapsed.TotalMinutes + ":" + elapsed.Seconds.ToString("00");
-        }
-
-        bool Finish()
-        {
+            var elapsed = capture.Clock.Elapsed;
+            Present(DashboardState.Read(capture.Recent(), services.Latest(), elapsed.TotalSeconds), elapsed);
+            if (elapsed < StreamCapture.Limit) return;
             timer.Stop();
+            services.Stop();
+            local.Enabled = listener.Enabled = false;
+            clock.Text = "Check finished";
+            hint.Text = "Save your report.";
+        }
+
+        internal void Present(DashboardState state, TimeSpan elapsed)
+        {
+            headline.Text = state.Headline;
+            hint.Text = state.Hint;
+            clock.Text = "Running  ·  " + (int)elapsed.TotalMinutes + ":" + elapsed.Seconds.ToString("00");
+            router.UpdateLight(state.Router);
+            internet.UpdateLight(state.Internet);
+            discord.UpdateLight(state.Discord);
+            cpu.SetValue(state.Cpu, Mint);
+            memory.SetValue(state.Memory, Lavender);
+        }
+
+        internal void AddMark(string who)
+        {
+            marks.Add(new Mark { Time = DateTimeOffset.Now, Elapsed = capture.Clock.Elapsed.TotalSeconds, Who = who });
+            feedback.Text = marks.Count == 1 ? "1 glitch marked" : marks.Count + " glitches marked";
+        }
+
+        void SaveReport()
+        {
+            string path;
             try
             {
-                var snapshot = capture.Snapshot();
                 DateTimeOffset end = DateTimeOffset.Now;
-                path = Report.Save(Report.Build(capture.Started, end, snapshot, marks.ToArray(),
-                    Program.WindowsInfo(), Program.Version), end);
+                path = Report.Save(Report.Build(capture.Started, end, capture.Snapshot(), marks.ToArray(),
+                    Program.WindowsInfo(), Program.Version, services.Snapshot()), end);
             }
             catch (Exception)
             {
-                status.Text = "Windows could not save the report.";
-                feedback.Text = "Click Finish and save report to try again.";
-                return false;
+                feedback.Text = "Couldn't save. Try again.";
+                return;
             }
-
-            capture.Stop();
-            status.Text = "Report saved";
-            instructions.Text = "Send the highlighted text file back to the person helping you.";
-            feedback.Text = "Glitches marked: " + marks.Count;
-            local.Enabled = listener.Enabled = false;
-            finish.Text = "Show saved report";
-            ShowFile();
-            return true;
-        }
-
-        void ShowFile()
-        {
+            feedback.Text = "Report saved. Send the highlighted file.";
             try
             {
                 Process.Start(new ProcessStartInfo
@@ -233,6 +227,87 @@ namespace StreamCheck
             catch (Exception)
             {
                 MessageBox.Show(this, path, "Saved report location", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        class Card : Panel
+        {
+            public bool Gradient;
+            public Card() { DoubleBuffered = true; BackColor = PanelFill; }
+
+            protected override void OnPaintBackground(PaintEventArgs e)
+            {
+                e.Graphics.Clear(Midnight);
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var path = new GraphicsPath())
+                {
+                    var bounds = new Rectangle(0, 0, Width - 1, Height - 1);
+                    int arc = Math.Max(2, (int)(16 * e.Graphics.DpiX / 96));
+                    path.AddArc(bounds.Left, bounds.Top, arc, arc, 180, 90);
+                    path.AddArc(bounds.Right - arc, bounds.Top, arc, arc, 270, 90);
+                    path.AddArc(bounds.Right - arc, bounds.Bottom - arc, arc, arc, 0, 90);
+                    path.AddArc(bounds.Left, bounds.Bottom - arc, arc, arc, 90, 90);
+                    path.CloseFigure();
+                    using (var fill = new LinearGradientBrush(bounds, Gradient ? Color.FromArgb(57, 37, 90) : PanelFill,
+                        Gradient ? Color.FromArgb(31, 25, 64) : PanelFill, 12f))
+                    using (var border = new Pen(Color.FromArgb(76, 57, 111)))
+                    {
+                        e.Graphics.FillPath(fill, path);
+                        e.Graphics.DrawPath(border, path);
+                    }
+                }
+            }
+        }
+
+        sealed class SignalCard : Card
+        {
+            readonly Label light, value;
+            public SignalCard(string title, int x)
+            {
+                Bounds = new Rectangle(x, 207, 212, 73);
+                light = LabelAt("●", 13, 16, 24, 24, 13, Muted, false);
+                value = LabelAt("Checking…", 42, 34, 160, 26, 11, Muted, false);
+                Controls.AddRange(new Control[] { light, LabelAt(title, 42, 10, 156, 24, 11, Ink, true), value });
+            }
+
+            public void UpdateLight(Light reading)
+            {
+                Color color;
+                switch (reading.Signal)
+                {
+                    case Signal.Good: color = Mint; break;
+                    case Signal.Caution: color = Amber; break;
+                    case Signal.Bad: color = Rose; break;
+                    default: color = Muted; break;
+                }
+                light.ForeColor = value.ForeColor = color;
+                value.Text = reading.Text;
+            }
+        }
+
+        sealed class MeterCard : Card
+        {
+            readonly Label value;
+            readonly Panel track, fill;
+            public MeterCard(string name, int x)
+            {
+                Bounds = new Rectangle(x, 292, 324, 74);
+                Controls.Add(LabelAt(name, 14, 9, 148, 29, 11, Ink, true));
+                value = LabelAt("—", 194, 8, 114, 30, 14, Ink, true);
+                value.TextAlign = ContentAlignment.MiddleRight;
+                Controls.Add(value);
+                track = new Panel { Bounds = new Rectangle(15, 47, 294, 9), BackColor = Midnight };
+                fill = new Panel { Dock = DockStyle.Left, Width = 0, BackColor = Mint };
+                track.Controls.Add(fill);
+                Controls.Add(track);
+            }
+
+            public void SetValue(double? percent, Color normal)
+            {
+                value.Text = percent.HasValue ? percent.Value.ToString("0") + "%" : "—";
+                fill.BackColor = percent >= 90 ? Rose : percent >= 75 ? Amber : normal;
+                fill.Width = (int)(track.ClientSize.Width * (percent ?? 0) / 100);
+                value.ForeColor = percent >= 75 ? fill.BackColor : Ink;
             }
         }
     }

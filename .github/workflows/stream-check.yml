@@ -20,6 +20,13 @@ jobs:
         run: dotnet build tools/stream-check/StreamCheck.csproj --configuration Release --output dist/stream-check-build
       - name: Test report generation and live Windows sampling
         run: dotnet run --project tools/stream-check/tests/ReportSmoke.csproj --configuration Release -- --live
+      - name: Capture the Windows dashboard
+        run: dotnet run --project tools/stream-check/tests/ReportSmoke.csproj --configuration Release -- --screenshots dist/stream-check-screenshots
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: stream-check-screenshots
+          path: dist/stream-check-screenshots/
+          if-no-files-found: error
       - name: Package and checksum
         shell: pwsh
         run: |

@@ -17,6 +17,7 @@ namespace StreamCheck
     {
         public ProbeState State;
         public long Milliseconds;
+        public string Result;
     }
 
     sealed class Sample
@@ -24,7 +25,7 @@ namespace StreamCheck
         public DateTimeOffset Time;
         public double Elapsed;
         public double? Cpu, Core, Up, Down;
-        public int? FreeMiB;
+        public int? FreeMiB, Memory;
         public long? Errors, Discards;
         public string Link = "Unavailable", Apps = "";
         public bool RouteChanged, SplitRoute, CollectorSlow;
@@ -43,6 +44,10 @@ namespace StreamCheck
 
         public int Count { get { lock (samples) return samples.Count; } }
         public Sample[] Snapshot() { lock (samples) return samples.ToArray(); }
+        public Sample[] Recent()
+        {
+            lock (samples) return samples.GetRange(Math.Max(0, samples.Count - 5), Math.Min(5, samples.Count)).ToArray();
+        }
         public void Stop() { stopped = true; }
         public void Start()
         {
@@ -135,11 +140,16 @@ namespace StreamCheck
                 {
                     var reply = ping.Send(address, 800, new byte[16]);
                     if (reply != null && reply.Status == IPStatus.Success)
-                        return new Probe { State = ProbeState.Reply, Milliseconds = reply.RoundtripTime };
-                    return new Probe { State = ProbeState.NoReply };
+                        return new Probe { State = ProbeState.Reply, Milliseconds = reply.RoundtripTime, Result = "Success" };
+                    return new Probe { State = ProbeState.NoReply, Result = reply == null ? "NoReply" : reply.Status.ToString() };
                 }
             }
-            catch (Exception) { return new Probe(); }
+            catch (PingException e)
+            {
+                return new Probe { Result = e.InnerException is System.Net.Sockets.SocketException socket
+                    ? socket.SocketErrorCode.ToString() : "PingError" };
+            }
+            catch (Exception) { return new Probe { Result = "Unavailable" }; }
         }
 
         static uint BestRoute(IPAddress ip)
@@ -222,7 +232,11 @@ namespace StreamCheck
         void ReadSystem(Sample s)
         {
             Native.Memory memory = new Native.Memory { Length = (uint)Marshal.SizeOf(typeof(Native.Memory)) };
-            if (Native.GlobalMemoryStatusEx(ref memory)) s.FreeMiB = (int)(memory.AvailablePhysical / 1048576);
+            if (Native.GlobalMemoryStatusEx(ref memory))
+            {
+                s.FreeMiB = (int)(memory.AvailablePhysical / 1048576);
+                s.Memory = (int)memory.Load;
+            }
             Native.FileTime idleTime, kernelTime, userTime;
             if (!Native.GetSystemTimes(out idleTime, out kernelTime, out userTime)) return;
             long currentIdle = idleTime.Ticks;
