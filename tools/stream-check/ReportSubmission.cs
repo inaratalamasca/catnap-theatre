@@ -97,7 +97,7 @@ namespace StreamCheck
 
         static JavaScriptSerializer Serializer()
         {
-            return new JavaScriptSerializer { MaxJsonLength = 2 * 1024 * 1024 };
+            return new JavaScriptSerializer { MaxJsonLength = 4 * 1024 * 1024 };
         }
     }
 }
