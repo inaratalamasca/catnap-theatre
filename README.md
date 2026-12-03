@@ -22,6 +22,10 @@ The Chrome Web Store button is **Pending approval**. Install or switch extension
 
 Community uses Suno's existing player and keeps its preferences and visuals in the browser. For AIU Inbox, broadcast and Discord controls, use the [Host install guide](https://catnapradio.com/theatre/install/host/).
 
+## Stream Check for Windows
+
+Use [Stream Check](https://catnapradio.com/theatre/stream-check/) if Discord stream audio cuts out or changes speed. Run it alongside the stream, mark glitches, then save the report. [Source and build instructions](tools/stream-check/README.md).
+
 ## Source and project links
 
 - [Community 0.10.9 source and data use](releases/community-0.10.9/README.md)
