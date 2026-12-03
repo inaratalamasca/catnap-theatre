@@ -1,0 +1,41 @@
+name: Stream Check for Windows
+on:
+  pull_request:
+    paths: ["tools/stream-check/**", ".github/workflows/stream-check.yml"]
+  push:
+    branches: [main]
+    paths: ["tools/stream-check/**", ".github/workflows/stream-check.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the portable app
+        run: dotnet build tools/stream-check/StreamCheck.csproj --configuration Release --output dist/stream-check-build
+      - name: Test report generation and live Windows sampling
+        run: dotnet run --project tools/stream-check/tests/ReportSmoke.csproj --configuration Release -- --live
+      - name: Package and checksum
+        shell: pwsh
+        run: |
+          $exe = Get-Item 'dist/stream-check-build/Stream-Check.exe'
+          $version = [Reflection.AssemblyName]::GetAssemblyName($exe.FullName).Version.ToString(3)
+          if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') {
+            throw "Unexpected Stream Check version: $version"
+          }
+          New-Item -ItemType Directory -Path 'dist/stream-check-release' | Out-Null
+          $name = "Stream-Check-Windows-v$version.zip"
+          $zip = "dist/stream-check-release/$name"
+          Compress-Archive -LiteralPath $exe.FullName, 'LICENSE', 'NOTICE' -DestinationPath $zip
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath "$zip.sha256" -Value "$hash  $name" -Encoding ascii
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: stream-check-windows
+          path: dist/stream-check-release/
+          if-no-files-found: error

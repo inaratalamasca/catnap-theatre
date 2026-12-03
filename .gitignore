@@ -33,3 +33,7 @@ Private-Reference/
 *Name_Tracker*
 *inbox_export*
 /dist/
+
+# Stream Check .NET build output
+/tools/stream-check/**/bin/
+/tools/stream-check/**/obj/
