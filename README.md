@@ -1,8 +1,8 @@
 # Catnap Theatre Community
 
-**Community 0.10.9** is the current working development build for desktop Chrome and Brave. Open a Suno playlist and give it a stage with cover art, lyrics and visuals.
+**Community 0.10.24** is the current working development build for desktop Chrome and Brave. Open a Suno playlist and give it a stage with cover art, lyrics and visuals.
 
-**[Install guide](https://catnapradio.com/theatre/install/community/) · [Download ZIP](https://github.com/inaratalamasca/catnap-theatre/releases/download/v0.10.9-community-preview/Catnap-Theatre-Community-v0.10.9.zip) · [GitHub release](https://github.com/inaratalamasca/catnap-theatre/releases/tag/v0.10.9-community-preview)**
+**[Install guide](https://catnapradio.com/theatre/install/community/) · [Download ZIP](https://github.com/inaratalamasca/catnap-theatre/releases/download/v0.10.24-community-preview/Catnap-Theatre-Community-v0.10.24.zip) · [GitHub release](https://github.com/inaratalamasca/catnap-theatre/releases/tag/v0.10.24-community-preview)**
 
 ## Install
 
@@ -16,7 +16,8 @@ The Chrome Web Store button is **Pending approval**. Install or switch extension
 ## What you get
 
 - Artwork, lyrics and playlist layouts with compact song credits.
-- Media Board for local pictures, GIFs and muted loops on the artwork or side stages.
+- Separate colours for the playlist, artwork and lyrics panels, plus logo size and stream-name size and colour.
+- Media Board for local pictures, GIFs and muted loops. Find pads by keyword, orientation and media type, and assign keyboard or Stream Deck shortcuts to any stage.
 - Spectrum bars, Wave, Pulse rings and Stars with opacity, tint and reaction strength.
 - An optional same-tab YouTube player when the current song includes a video link in its public Suno description.
 
@@ -28,7 +29,7 @@ Use [Stream Check](https://catnapradio.com/theatre/stream-check/) when Discord a
 
 ## Source and project links
 
-- [Community 0.10.9 source and data use](releases/community-0.10.9/README.md)
+- [Community 0.10.24 source and data use](releases/community-0.10.24/README.md)
 - [Catnap project overview](https://github.com/inaratalamasca/catnap-studio)
 - [AIU inbox walkthrough](https://github.com/inaratalamasca/aiu-inbox-playlist-guide)
 - [Earlier release history](https://github.com/inaratalamasca/catnap-theatre/releases)
