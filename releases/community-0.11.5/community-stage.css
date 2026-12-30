@@ -1,0 +1,11 @@
+/* Catnap Community 0.10.38. Queue stage and intermission styles. */
+html.catnap-local-stage { color-scheme: dark; background: #070911; }
+#catnap-theater-root[data-art-hidden=true] .ct-art { visibility: hidden; }
+#catnap-theater-root .ct-queue-control { min-width: 54px; }
+#catnap-theater-root .ct-community-scene {
+  position: absolute; inset: 64px 0 0; z-index: 23; display: grid; place-content: center;
+  padding: clamp(20px,6vw,72px); text-align: center; background: #0e0b17ed; color: #f6f0fa;
+}
+#catnap-theater-root .ct-community-scene img { width: min(62vw, 460px); height: min(44vh, 460px); object-fit: contain; margin: auto; }
+#catnap-theater-root .ct-community-scene p { color: #d6c6e7; margin: 12px 0; }
+#catnap-theater-root .ct-community-scene h1 { font-size: clamp(26px,6vw,64px); margin: 0 0 14px; }

@@ -1,5 +1,9 @@
 # Changes
 
+## Community 0.11.5 · December 30, 2026
+
+Mixed-source queue, Fairplay, public show pages, local replay, Media Board, control tabs, optional Discord announcements and visualizer colours from the song cover. [Build notes](releases/community-0.11.5/CHANGELOG.md)
+
 ## 0.5.0 early-access publication — 2026-11-15
 
 - Consolidated the existing broadcast, controls/visualizer and toolbar-icon changes into main.

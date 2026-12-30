@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Catnap Theatre · Show controls</title>
+  <link rel="stylesheet" href="community-queue.css">
+  <link rel="stylesheet" href="queue-sources.css">
+  <link rel="stylesheet" href="catnap-playlist-picker.css">
+  <script defer src="queue-sources.js"></script>
+  <script defer src="community-queue-core.js"></script>
+  <script defer src="queue-media-resolver.js"></script>
+  <script defer src="show-archive-artwork.js"></script>
+  <script defer src="suno-mcp-check.js"></script>
+  <script defer src="catnap-playlist.js"></script>
+  <script defer src="catnap-playlist-picker.js"></script>
+  <script defer src="community-queue-panel.js"></script>
+<link rel="stylesheet" href="control-launch.css"><script defer src="control-launch.js"></script><link rel="stylesheet" href="control-tabs.css">
+  <script defer src="control-tabs.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <img class="mark" src="assets/icons/theatre-48.png" alt="" width="36" height="36">
+    <div><p class="edition" id="edition">Catnap Theatre Community</p><h1>Show controls</h1></div>
+    <button id="open-stage" type="button" hidden>Open Theatre ↗</button>
+  </header>
+  <main>
+    <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+    <section class="card" id="setup">
+      <h2>Set up a show</h2>
+      <div id="catnap-playlist"></div>
+      <form id="start">
+        <label for="host">Theatre host name</label>
+        <input id="host" maxlength="50" autocomplete="off" required>
+        <fieldset class="choices">
+          <legend>Queue source</legend>
+          <label><input type="radio" name="setup-mode" value="queue" checked>Queue only</label>
+          <label><input type="radio" name="setup-mode" value="existing">Existing Suno playlist</label>
+          <label><input id="new-mode" type="radio" name="setup-mode" value="new" disabled>New Suno playlist</label>
+        </fieldset>
+        <div id="existing-settings" hidden>
+          <label for="open-playlist">Open Suno playlist</label>
+          <select id="open-playlist"><option value="">Paste a link below</option></select>
+          <label for="playlist-url">Or paste its Suno playlist URL</label>
+          <input id="playlist-url" type="url" autocomplete="off" placeholder="https://suno.com/playlist/…">
+        </div>
+        <div id="name-setting">
+          <label id="name-label" for="show-title">Show name</label>
+          <input id="show-title" maxlength="100" autocomplete="off">
+        </div>
+        <div id="new-settings" hidden>
+          <label for="visibility">Suno playlist visibility</label>
+          <select id="visibility"><option value="private">Private</option><option value="public">Public</option></select>
+        </div>
+        <label id="setup-sync-wrap" class="check" hidden><input id="setup-sync" type="checkbox">Append queued Suno songs to this playlist if I own it</label>
+        <p class="hint">Start Show creates a shareable Catnap playlist and keeps it in sync with the queue.</p>
+        <button id="start-action" class="primary" type="submit">Start new show</button>
+      </form>
+    </section>
+    <section class="card on-show" id="on-show" hidden>
+      <div class="show-heading">
+        <div><p id="mode" class="edition"></p><h2 id="heading"></h2></div>
+        <button id="presentation" type="button">Presentation ↗</button>
+      </div>
+      <p id="archive-state" class="hint" role="status"></p>
+      <p id="stage-notice" class="hint" role="status" hidden></p>
+      <div class="links" id="show-links"><a id="archive-link" target="_blank" rel="noopener" hidden>Open show playlist ↗</a><a id="base-link" target="_blank" rel="noopener" hidden>Open Suno playlist ↗</a></div>
+      <section aria-label="Current track" class="now">
+        <div><span id="phase" class="edition">Ready</span><strong id="current">Choose a track</strong></div>
+        <div class="transport">
+          <button id="previous" type="button" title="Load previous">‹</button>
+          <button id="play" class="primary" type="button">Play</button>
+          <button id="next" type="button" title="Load next">›</button>
+          <button id="stop" type="button">Stop</button>
+        </div>
+      </section>
+      <div class="options">
+        <label class="check"><input id="fairplay" type="checkbox" checked>Fairplay</label>
+        <label class="check"><input id="autoplay" type="checkbox">Autoplay next</label>
+        <button id="add-open" class="primary" type="button">+ Add songs</button>
+      </div>
+      <details id="playlist-tools" hidden>
+        <summary>Suno playlist sync</summary>
+        <label for="sync">Sync direction</label>
+        <select id="sync"><option value="read">Import only</option><option value="both">Import and append to my playlist</option></select>
+        <button id="refresh" type="button">Refresh base playlist</button>
+        <p id="suno-status" class="hint"></p>
+      </details>
+      <details id="artwork">
+        <summary>Show cover and banner</summary>
+        <p class="hint">The show page uses the Suno cover when one is available. Upload a square cover or a wide banner for this show.</p>
+        <label for="cover">Square cover</label><input id="cover" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+        <label for="banner">Wide banner</label><input id="banner" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+      </details>
+      <div class="queue-heading"><h3>Running order</h3><span class="hint" id="count"></span></div>
+      <p id="empty" class="hint">Add songs or import the base playlist to fill the queue.</p>
+      <ol id="entries"></ol>
+      <button id="end" type="button" class="quiet">End show</button>
+    </section>
+    <details id="connection" class="card">
+      <summary>Optional Suno playlist connection</summary>
+      <p class="hint">Connect to create Suno playlists or append tracks to a playlist you own.</p>
+      <div class="connection-actions">
+        <button id="connect-browser" type="button">Check signed-in Suno</button>
+        <button id="disconnect" type="button" hidden>Disconnect</button>
+      </div>
+      <p class="hint" id="connection-status"></p>
+    </details>
+    <details id="mcp-test" class="card">
+      <summary>Browser-only Suno MCP test</summary>
+      <p class="hint">Suno asks for library write permission even to list playlists. This check reads one playlist.</p>
+      <button id="test-mcp" type="button">Test browser-only Suno MCP</button>
+      <p id="mcp-test-status" class="hint" role="status" aria-live="polite"></p>
+    </details>
+  </main>
+  <dialog id="add-dialog" aria-labelledby="add-heading">
+    <form id="add">
+      <h2 id="add-heading">Add songs</h2>
+      <label for="urls">Song URLs</label>
+      <textarea id="urls" rows="7" required placeholder="One or more Suno, YouTube, Rumble, or other supported URLs"></textarea>
+      <label for="requestor">Requestor name <span class="hint">(optional)</span></label>
+      <input id="requestor" maxlength="80" autocomplete="off">
+      <div id="rumble-credit-field" hidden>
+        <label for="rumble-credit">Artist credit <span class="hint">(optional)</span></label>
+        <input id="rumble-credit" maxlength="120" autocomplete="off">
+      </div>
+      <p id="add-feedback" role="status" class="hint"></p>
+      <div class="dialog-actions"><button id="add-close" type="button">Cancel</button><button id="add-submit" class="primary" type="submit">Add to queue</button></div>
+    </form>
+  </dialog>
+  <dialog id="end-dialog" aria-labelledby="end-heading" aria-describedby="end-message">
+    <form method="dialog">
+      <h2 id="end-heading">End this show?</h2>
+      <p id="end-message" class="hint">Playback stops and the current running order is archived.</p>
+      <div class="dialog-actions">
+        <button id="end-cancel" value="cancel" type="submit" autofocus>Keep show running</button>
+        <button id="end-confirm" value="end" type="submit">End show</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

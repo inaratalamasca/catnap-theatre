@@ -1,0 +1,14 @@
+/* Catnap 0.11.5. Shared archive picker in Host and Community setup. */
+.catnap-picker{border:1px solid #584569;border-radius:11px;background:#211b30;margin:.7rem 0;padding:0}
+.catnap-picker>summary{cursor:pointer;padding:.78rem .9rem;font-weight:700;color:#ddccff}
+.catnap-picker-body{display:grid;gap:.6rem;padding:0 .9rem .9rem;min-width:0;grid-template-columns:minmax(0,1fr)}
+.catnap-picker-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:.5rem}
+.catnap-picker-row>*{margin:0;min-width:0}
+.catnap-picker-summary{display:flex;align-items:center;gap:.75rem;overflow-wrap:anywhere}
+.catnap-picker-summary img{width:4.75rem;aspect-ratio:1;object-fit:contain;border-radius:7px}
+.catnap-picker-summary span{display:block;font-size:.88em;color:#cfc5de}
+.catnap-picker-summary .catnap-skipped{color:#ffcc91}
+.catnap-picker-status{font-size:.9em;line-height:1.45;color:#cfc5de;margin:0}
+.catnap-picker-body>:empty:not(button),.catnap-picker [hidden]{display:none}
+.catnap-load{justify-self:start}
+@media(max-width:390px){.catnap-picker-row{grid-template-columns:minmax(0,1fr)}}

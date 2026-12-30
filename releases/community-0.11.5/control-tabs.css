@@ -1,0 +1,102 @@
+/* Catnap 1.0.0 · scoped to tab mode. Existing popup layouts stay intact. */
+body.control-workspace {
+  min-width:0; max-width:none; margin:0; padding:0; height:100dvh; overflow:hidden;
+  display:flex; flex-direction:column; background:#100e18; color:#f4edf9;
+}
+.control-workspace :is(#control-show-pane,#control-presentation-pane,#control-split,#control-jump,#control-wait,#control-warning)[hidden] {display:none!important}
+#control-tabs {
+  display:flex; flex:none; align-items:center; gap:8px; min-height:56px; padding:8px 14px;
+  background:#1b1727; border-bottom:1px solid #493b58;
+}
+#control-tabs img {width:28px;height:28px}
+#control-identity {min-width:0;flex:auto;margin-right:6px}
+#control-identity strong {display:flex;align-items:baseline;gap:8px;line-height:1.4;font-size:14px}
+#control-identity small,#control-source {color:#c5b9d2;font-size:11px;font-weight:500}
+#control-source {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#control-source::before {
+  content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 6px 1px 0;background:#e2b876
+}
+#control-source[data-linked=true]::before {background:#71ddbc}
+#control-views {display:flex;gap:3px;padding-right:10px;border-right:1px solid #493b58;margin-right:2px}
+#control-tabs button,#control-jump {
+  min-height:34px;white-space:nowrap;line-height:1.3;font-size:13px;font-weight:600;
+  color:#f4edf9;border:1px solid #635173;background:#2c243a;border-radius:7px;padding:7px 12px;
+}
+#control-tabs button[aria-pressed=false] {background:transparent;border-color:transparent;opacity:1;color:#d4c8e1}
+#control-tabs button:not(:disabled):hover {background:#433453;color:#fff}
+#control-tabs button[aria-pressed=true] {background:#745195;border-color:#b995d6}
+#control-tabs :focus-visible,#control-jump:focus-visible {outline:2px solid #cfa7f0;outline-offset:1px}
+#control-warning {font-size:13px;padding:8px 14px;background:#38212c;color:#ffd3e1;overflow-wrap:anywhere}
+#control-content {
+  flex:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  width:min(100%,1080px);margin-inline:auto;
+}
+#control-content[data-mode=split] {width:min(100%,1830px);grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+#control-show-pane {min-width:0;overflow:auto;overscroll-behavior:contain;scroll-padding-top:64px}
+[data-edition=host] #control-show-pane {padding:12px 16px;container-type:inline-size}
+[data-edition=host] #control-show-pane>header {display:none}
+#control-show-pane>.masthead {position:static;padding:12px 16px 0;background:none;border:0}
+#control-show-pane>.masthead img,#control-show-pane>.masthead .edition {display:none}
+#control-show-pane>.masthead h1 {font-size:17px}
+#control-show-pane .control-launchers {padding:10px 12px}
+#control-show-pane .control-launchers .row {grid-template-columns:1fr 1fr 2fr}
+#control-show-pane .control-launchers .row #open-announcements {grid-column:auto}
+#control-show-pane .archive-shortcut {padding-block:6px;margin-block:7px}
+#control-show-pane #workspace-controls {z-index:3}
+#control-show-pane #workspace-tabs {margin-bottom:1px}
+#control-show-pane .track-row .actions {max-width:100%}
+#control-presentation-pane {
+  min-height:0;min-width:0;display:flex;flex-direction:column;align-items:stretch;
+}
+[data-mode=split] #control-presentation-pane {border-left:1px solid #493b58}
+#control-jumps {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;
+  border-bottom:1px solid #372e44;min-height:54px;font-size:16px;
+}
+#control-jump {font-size:12px;min-height:32px;padding:6px 8px;max-width:60%}
+#control-frame {display:block;border:none;width:100%;flex:1;min-height:0;color-scheme:dark}
+#control-wait {margin:20px 16px;font-size:14px;color:#d4c8e1;max-width:50ch;line-height:1.6;overflow:auto}
+body.control-embedded {padding:10px 16px;min-width:0}
+body.control-embedded>header {display:none}
+body.control-embedded>#status {margin-top:0}
+body.control-embedded main {gap:10px}
+body.control-embedded section {min-width:0;padding:12px}
+body.control-embedded main :is(h2,summary) {scroll-margin-top:14px}
+/* Media and queue links are already in the fixed tab header. */
+body.control-embedded .control-launchers :is(#media-controls,#show-controls,a[href="queue.html"]) {display:none}
+body.control-embedded .control-launchers .row {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:stretch
+}
+body.control-embedded .control-launchers .row :is(#quick-visuals,#open-announcements) {
+  grid-column:auto;flex-wrap:wrap
+}
+body.control-embedded .control-launchers .row button {min-width:0;overflow-wrap:anywhere}
+@container (max-width:690px) {
+  #control-show-pane #view-show {grid-template-columns:minmax(0,1fr)}
+  #control-show-pane #queue li {grid-template-columns:minmax(0,1fr)}
+  #control-show-pane #queue .queue-actions {grid-column:1;grid-row:2;justify-content:flex-start;max-width:100%;flex-wrap:wrap}
+}
+@media (max-width:810px) {
+  #control-tabs {gap:4px;padding:8px 10px}
+  #control-tabs button {padding:7px 9px;font-size:12px}
+  #control-views {padding-right:5px;margin-right:1px}
+  #control-identity small,#control-tabs img {display:none}
+}
+@media (max-width:610px) {
+  #control-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  #control-views {display:contents}
+  #control-identity {display:flex;align-items:center;gap:10px;grid-column:1/-1}
+  #control-identity strong {flex:none;font-size:12px}
+  #control-tabs button {white-space:normal;padding:6px 3px;height:100%}
+  [data-edition=host] #control-show-pane {padding:10px}
+  #control-jumps {padding:7px 10px;font-size:14px;min-height:48px}
+}
+@media (max-width:445px) {
+  #control-tabs {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #control-show-pane .control-launchers .row {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #control-show-pane .control-launchers .row #open-announcements {grid-column:1/-1}
+  body.control-embedded {padding-inline:10px}
+}
+
+#control-show-pane #view-setup>:is(#song-scenes-panel,#word-sync-panel) {margin:0;padding-block:8px}
+#control-show-pane #view-setup {gap:8px}

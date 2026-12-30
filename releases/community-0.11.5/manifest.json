@@ -1,0 +1,187 @@
+{
+  "manifest_version": 3,
+  "name": "Catnap Theatre Community",
+  "version": "0.11.5",
+  "description": "Run a mixed-source show queue with optional Suno playlist sync, Theatre visuals and a shareable show playlist.",
+  "permissions": [
+    "storage",
+    "identity",
+    "alarms",
+    "scripting",
+    "debugger"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://suno.com/*",
+        "https://www.suno.com/*"
+      ],
+      "js": [
+        "helpers.js",
+        "song-details.js",
+        "content.js",
+        "lyric-scroll.js",
+        "stage-layout.js",
+        "visual-media.js",
+        "standalone.js",
+        "visual-stages.js",
+        "art-palette.js",
+        "visualizer.js",
+        "presentation-tab-controller.js",
+        "queue-sources.js",
+        "community-queue-core.js",
+        "queue-media-player.js",
+        "managed-player.js",
+        "managed-media.js",
+        "managed-playlist-view.js",
+        "managed-show.js",
+        "community-scenes.js",
+        "community-playlist-page.js",
+        "suno-browser-page.js",
+        "broadcast-metadata.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false,
+      "css": [
+        "visual-grid.css",
+        "queue-sources.css",
+        "community-stage.css"
+      ]
+    },
+    {
+      "matches": [
+        "https://suno.com/*",
+        "https://www.suno.com/*"
+      ],
+      "js": [
+        "managed-native-guard.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://suno.com/embed/*",
+        "https://www.suno.com/embed/*"
+      ],
+      "js": [
+        "community-suno-frame.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://rumble.com/embed/*"
+      ],
+      "js": [
+        "community-rumble-frame.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/aiu-logo.png",
+        "media-stage.html",
+        "stage-layout.js",
+        "queue-audio-frame.html"
+      ],
+      "matches": [
+        "https://suno.com/*",
+        "https://www.suno.com/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https:; media-src blob: https:; connect-src 'self' https:; frame-src 'self' https://suno.com https://www.suno.com https://www.youtube-nocookie.com https://w.soundcloud.com https://open.spotify.com https://catnapradio.com https://rumble.com"
+  },
+  "minimum_chrome_version": "120",
+  "background": {
+    "service_worker": "community-worker.js"
+  },
+  "action": {
+    "default_title": "Catnap Theatre · Open show controls",
+    "default_icon": {
+      "16": "assets/icons/theatre-16.png",
+      "32": "assets/icons/theatre-32.png",
+      "48": "assets/icons/theatre-48.png",
+      "128": "assets/icons/theatre-128.png"
+    }
+  },
+  "icons": {
+    "16": "assets/icons/theatre-16.png",
+    "32": "assets/icons/theatre-32.png",
+    "48": "assets/icons/theatre-48.png",
+    "128": "assets/icons/theatre-128.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnyiiOBmwnWiMmYpza2VbzjTBDxhBx+zOZlY9RvkkZ85hJ28VxTO8F2b4FK3XTNPadMtilFLuaDxwGmhNo77XckskBwJNvBUbBfdxxhTzuwnXVWjll62EdAL2L/gmz6M6d4JfT2lMtU6aakQwA/qnmHiJUpwuDcDG8oBk6M3+nTWeWeykLJyrQMsWnzCaxDpA6udoB8aEl5r/WdIdLMm02zh8q8TNCt7VOgMg0Wr4vUrltNuN5AVsoKLEwN+8ItsYUmuw7/utkcK4Lgy7gICMUwBY7i2xaEvJQPrP1J7AZuR8Ye/luU3RiXTwYrQFOTFJ5lrdTugmqLrAqVZyt+OUjwIDAQAB",
+  "commands": {
+    "catnap-pad-1": {
+      "description": "Catnap Media Board Pad 1",
+      "global": true
+    },
+    "catnap-pad-2": {
+      "description": "Catnap Media Board Pad 2",
+      "global": true
+    },
+    "catnap-pad-3": {
+      "description": "Catnap Media Board Pad 3",
+      "global": true
+    },
+    "catnap-pad-4": {
+      "description": "Catnap Media Board Pad 4",
+      "global": true
+    },
+    "catnap-pad-5": {
+      "description": "Catnap Media Board Pad 5",
+      "global": true
+    },
+    "catnap-pad-6": {
+      "description": "Catnap Media Board Pad 6",
+      "global": true
+    },
+    "catnap-pad-7": {
+      "description": "Catnap Media Board Pad 7",
+      "global": true
+    },
+    "catnap-pad-8": {
+      "description": "Catnap Media Board Pad 8",
+      "global": true
+    }
+  },
+  "host_permissions": [
+    "https://suno.com/*",
+    "https://www.suno.com/*",
+    "https://api.suno.com/*",
+    "https://studio-api-prod.suno.com/*",
+    "https://catnapradio.com/*",
+    "https://cdn.suno.ai/*",
+    "https://cdn1.suno.ai/*",
+    "https://cdn2.suno.ai/*",
+    "https://www.youtube.com/*",
+    "https://rumble.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://mureka.ai/*",
+    "https://www.mureka.ai/*",
+    "https://mureka.cn/*",
+    "https://www.mureka.cn/*",
+    "https://treblo.com/*",
+    "https://www.treblo.com/*",
+    "https://sonauto.ai/*",
+    "https://www.sonauto.ai/*",
+    "https://flowmusic.app/*",
+    "https://www.flowmusic.app/*",
+    "https://mozartai.com/*",
+    "https://www.mozartai.com/*",
+    "https://open.spotify.com/*",
+    "https://spoti.fi/*",
+    "https://spotify.link/*",
+    "https://discord.com/*"
+  ],
+  "version_name": "0.11.5 Catnap art palette"
+}
