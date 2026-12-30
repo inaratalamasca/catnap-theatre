@@ -1,0 +1,136 @@
+/* Catnap Host control lights, version 0.10.29. Pulse the indicator dot on warnings. */
+#open-announcements, #radio-controls, #show-controls, #open-inbox-radio, #open-inbox-suno {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .35rem .55rem;
+}
+
+.announcements-state, .catnap-health-light {
+  display: inline-flex;
+  gap: .35em;
+  align-items: center;
+  color: #d1c6df;
+  font-size: .8em;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.announcements-state::before, .catnap-health-light::before {
+  content: "";
+  width: .55em;
+  height: .55em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.announcements-state[data-state="active"], .catnap-health-light[data-state="active"] { color: #9ee8bd; }
+.announcements-state[data-state="waiting"], .announcements-state[data-state="warning"],
+.catnap-health-light[data-state="waiting"], .catnap-health-light[data-state="warning"] { color: #f2ce8b; }
+
+@keyframes catnap-health-warning {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .22; }
+}
+
+.announcements-state[data-state="waiting"]::before,
+.announcements-state[data-state="warning"]::before,
+.catnap-health-light[data-state="warning"]::before {
+  animation: catnap-health-warning 1.25s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcements-state::before, .catnap-health-light::before { animation: none !important; }
+}
+
+.announcements-open-error {
+  display: block;
+  margin-top: .45rem;
+  color: #f4b6c8;
+  overflow-wrap: anywhere;
+}
+
+.announcements-open-error[hidden] { display: none; }
+
+.radio-control-launchers {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+/* Announcements use a red alert. Radio and Suno retain their amber warnings. */
+#open-announcements[data-announcement-state=alarm] {
+  border-color: #ff6580;
+  background: #402031;
+}
+.announcements-state[data-state=alarm] { color: #ff91a5; }
+.announcements-state[data-state=alarm]::before {
+  width: .72em;
+  height: .72em;
+  background: #ff435f;
+  box-shadow: 0 0 .5em #ff435f99;
+  animation: catnap-health-warning 1.05s ease-in-out infinite;
+}
+.announcement-setup { min-width: 0; }
+#setup-announcements [data-ann=heading] { scroll-margin-top: 58px; }
+.announcement-setup > * + * { margin-top: .55rem; }
+.announcement-source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3em .7em;
+  align-items: baseline;
+  min-width: 0;
+}
+.announcement-source span { color: #c7b5d0; }
+.announcement-source strong { overflow-wrap: anywhere; }
+.announcement-status {
+  padding: .55rem .7rem;
+  border-radius: .45rem;
+  border: 1px solid #716283;
+  background: #201b2b;
+  overflow-wrap: anywhere;
+}
+.announcement-status[data-state=active] { border-color: #6ca28c; color: #b9f0cd; }
+.announcement-status[data-state=alarm] { border-color: #f3738e; color: #ffd8e1; background: #3a1c2a; }
+.announcement-channel { display: flex; gap: .55rem; align-items: end; }
+.announcement-channel label { flex: 1; min-width: 0; }
+.announcement-channel select { width: 100%; }
+.announcement-channel button { flex-shrink: 0; }
+.announcement-actions { flex-wrap: wrap; }
+.announcement-current { display: flex; align-items: center; gap: .5rem; }
+.announcement-recovery { border: 1px solid #d1647b; padding: .65rem; border-radius: .5rem; }
+.announcement-setup pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+[data-announcement-disclosure] { padding: .8rem; border: 1px solid #40394c; border-radius: .65rem; }
+[data-announcement-disclosure] > summary { cursor: pointer; }
+[data-announcement-disclosure][open] > summary { margin-bottom: .65rem; }
+@media (max-width: 385px) {
+  .announcement-channel { display: grid; grid-template-columns: minmax(0,1fr); }
+  .announcement-channel button { justify-self: start; }
+}
+
+.announcement-floating-alert {
+  position: fixed;
+  right: .75rem;
+  bottom: .75rem;
+  z-index: 10;
+  max-width: calc(100% - 1.5rem);
+  color: #ffe2e8;
+  background: #3d1830;
+  border: 1px solid #ff6580;
+  box-shadow: 0 3px 16px #100810b0;
+}
+.announcement-floating-alert::before {
+  content: "";
+  display: inline-block;
+  width: .7em;
+  height: .7em;
+  margin-inline-end: .48em;
+  border-radius: 50%;
+  background: #ff435f;
+  animation: catnap-health-warning 1.05s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .announcement-floating-alert::before { animation: none; }
+}

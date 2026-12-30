@@ -1,27 +1,29 @@
 # Catnap Theatre Community
 
-**Community 0.10.24** is the current working development build for desktop Chrome and Brave. Open a Suno playlist and give it a stage with cover art, lyrics and visuals.
+**Community 0.11.5** · Public preview for desktop Chrome and Brave
 
-**[Install guide](https://catnapradio.com/theatre/install/community/) · [Download ZIP](https://github.com/inaratalamasca/catnap-theatre/releases/download/v0.10.24-community-preview/Catnap-Theatre-Community-v0.10.24.zip) · [GitHub release](https://github.com/inaratalamasca/catnap-theatre/releases/tag/v0.10.24-community-preview)**
+**[Download 0.11.5 ZIP](https://github.com/inaratalamasca/catnap-theatre/releases/download/v0.11.5-community-preview/Catnap-Theatre-Community-v0.11.5.zip)** · [SHA-256](https://github.com/inaratalamasca/catnap-theatre/releases/download/v0.11.5-community-preview/Catnap-Theatre-Community-v0.11.5.zip.sha256) · [Release notes](https://github.com/inaratalamasca/catnap-theatre/releases/tag/v0.11.5-community-preview) · [Source and setup](releases/community-0.11.5/)
 
-## Install
+Run a listening party from an empty queue, a Suno playlist or a [Catnap show](https://catnapradio.com/shows/). Mix Suno, YouTube, Rumble and other supported links in one running order. No AIU Inbox or desktop helper is required.
 
-1. Download and extract the ZIP.
-2. Open `chrome://extensions` in Chrome or `brave://extensions` in Brave. Turn on **Developer mode** and choose **Load unpacked**.
-3. Select the extracted folder containing `manifest.json`.
-4. Open a Suno playlist and click **Theatre** or the pinned Catnap icon. Use the gear to open **Presentation controls**.
+## Run your first show
 
-The Chrome Web Store button is **Pending approval**. Install or switch extensions between shows.
+1. Extract the release ZIP into a folder you can keep. Between shows, enable **Developer mode** at `chrome://extensions` or `brave://extensions`, choose **Load unpacked** and select the folder containing `manifest.json`.
+2. Pin Catnap and open **Show controls**. Choose **Queue only** or **Existing Suno playlist** and enter a host name. **Start new show** publishes a public Catnap page with your host name and running order. Use **Open show playlist** to share it.
+3. Use **Add songs** to paste links. Requestor names are optional. Fairplay starts on. Move, hold, release or remove tracks, then **Load** to cue quietly and **Play** when ready. Confirm **End show** to finalize the page.
+4. For a private replay, choose **Open a Catnap playlist** instead. Preview the order and select **Open in Theatre**. Playback waits for you. Repeats and holds carry over and edits stay local.
 
-## What you get
+## Stage and controls
 
-- Artwork, lyrics and playlist layouts with compact song credits.
-- Separate colours for the playlist, artwork and lyrics panels, plus logo size and stream-name size and colour.
-- Media Board for local pictures, GIFs and muted loops. Find pads by keyword, orientation and media type, and assign keyboard or Stream Deck shortcuts to any stage.
-- Spectrum bars, Wave, Pulse rings and Stars with opacity, tint and reaction strength.
-- An optional same-tab YouTube player when the current song includes a video link in its public Suno description.
+- **Open control tabs** puts Show queue and Presentation in one tab and Media Board in another. Share the Theatre window alone. Split view is available at 1,060 px and wider.
+- **Presentation → Background visualizer → Match song cover** samples the artwork for colours. Choose a fixed palette or adjust the spectrum bar count. Change playback bar opacity under **Layout & lyrics**.
+- Place pictures, GIFs and muted loops on six stage positions or use a Full stage overlay. Display lyrics, switch show screens and customize the artwork, panels and stream name.
 
-Community uses Suno's existing player and keeps its preferences and visuals in the browser. For AIU Inbox, broadcast and Discord controls, use the [Host install guide](https://catnapradio.com/theatre/install/host/).
+## Connections and privacy
+
+**Import only** keeps Suno read-only. Optional creation and append use the signed-in Suno website in this browser and can open or interact with a Suno tab. The browser-only MCP check is experimental. It is separate from website sync. Other providers may require a sign-in or a Play click.
+
+Discord announcements are optional. The extension declares Chromium’s debugger permission for keyboard submission to the selected Discord text tab. Discord site access is requested during setup. Review the [included guide and data flows](releases/community-0.11.5/README.md) and [permissions](releases/community-0.11.5/manifest.json). AIU Inbox and Radio broadcasting are [Host features](https://github.com/inaratalamasca/catnap-studio#advanced-hosting).
 
 ## Stream Check for Windows
 
@@ -29,12 +31,12 @@ Use [Stream Check](https://catnapradio.com/theatre/stream-check/) when Discord a
 
 ## Source and project links
 
-- [Community 0.10.24 source and data use](releases/community-0.10.24/README.md)
+- [Community 0.11.5 source and data use](releases/community-0.11.5/README.md)
 - [Catnap project overview](https://github.com/inaratalamasca/catnap-studio)
 - [AIU inbox walkthrough](https://github.com/inaratalamasca/aiu-inbox-playlist-guide)
 - [Earlier release history](https://github.com/inaratalamasca/catnap-theatre/releases)
 
-The `extension/` tree and repository test suite retain the earlier standalone implementation. Run `npm ci --ignore-scripts` and `npm run check` for those checks.
+The `extension/` tree and repository test suite retain the earlier standalone implementation. Run `npm ci --ignore-scripts` and `npm run check` for the legacy checks and the 0.11.5 replay and colour tests.
 
 ## Use and sharing
 

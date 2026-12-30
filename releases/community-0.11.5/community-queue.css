@@ -1,0 +1,88 @@
+/* Catnap Community 0.10.38. A compact show desk using the Theatre palette. */
+:root {
+  color-scheme: dark;
+  --base: #15131e;
+  --panel: #201c2b;
+  --line: #41354f;
+  --text: #f4edf9;
+  --quiet: #c4b5d2;
+  --accent: #8862b2;
+  font: 14px/1.45 system-ui, sans-serif;
+  background: var(--base);
+  color: var(--text);
+}
+*,*::before,*::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+.masthead {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px;
+  background: var(--base); border-bottom: 1px solid var(--line); padding: 14px 16px;
+}
+.masthead button { margin-left: auto; }
+.edition { margin: 0; color: var(--quiet); font-size: .78rem; }
+h1,h2,h3 { margin: 0; line-height: 1.2; }
+h1 { font-size: 1.45rem; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1rem; }
+main { padding: 14px 16px 28px; }
+.card,.notice {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 13px;
+  padding: 14px; margin: 0 0 12px;
+}
+.notice { color: #eee1ff; background: #2d2240; }
+.notice[data-error=true] { color: #ffd5db; background: #3b2030; border-color: #895969; }
+label { display: block; color: var(--quiet); margin-top: 10px; }
+input:not([type=radio],[type=checkbox]),select,textarea {
+  display: block; width: 100%; min-width: 0; background: #181421; color: inherit;
+  border: 1px solid #625171; border-radius: 7px; font: inherit; padding: 8px 10px;
+}
+input[type=radio],input[type=checkbox] { accent-color: #b88ae0; }
+button,a { font: inherit; }
+button {
+  color: var(--text); background: #2f253b; border: 1px solid #6a557c; border-radius: 7px;
+  padding: 7px 10px; font-weight: 580; cursor: pointer; min-height: 34px;
+}
+button:hover { background: #453355; }
+button.primary { background: #79559e; border-color: #aa8ac9; }
+button.primary:hover { background: #8d63b7; }
+button:disabled { opacity: .48; cursor: default; }
+button.quiet { background: transparent; margin-top: 14px; }
+:focus-visible { outline: 2px solid #c9a5ef; outline-offset: 3px; }
+a { color: #dbc0f5; }
+.choices { border: 0; padding: 0; margin: 12px 0 8px; display: flex; gap: 6px 14px; flex-wrap: wrap; }
+.choices label { margin: 0; }
+legend { color: var(--quiet); padding: 0; margin-bottom: 6px; }
+.check { display: inline-flex; align-items: center; gap: 5px; margin-top: 0; }
+#setup-sync-wrap { margin-top: 10px; }
+.hint { color: var(--quiet); font-size: .86rem; margin: 7px 0; }
+.show-heading,.queue-heading,.options,.now,.transport,.links,.connection-actions {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.show-heading,.queue-heading,.now { justify-content: space-between; }
+.show-heading h2,.now strong { overflow-wrap: anywhere; }
+.now { padding: 11px; margin: 12px 0; background: #171320; border-radius: 10px; border: 1px solid var(--line); }
+.now strong { display: block; }
+.options { margin: 0 0 10px; }
+.options #add-open { margin-left: auto; }
+.on-show details { border-top: 1px solid var(--line); padding: 9px 0; }
+summary { cursor: pointer; font-weight: 620; }
+#refresh,.connection-actions { margin-top: 8px; }
+.queue-heading { margin: 9px 0 6px; }
+#entries { padding: 0; margin: 0; list-style: none; }
+.track-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 5px 8px; padding: 9px 0; border-top: 1px solid var(--line); }
+.track-row[data-current=true] { border-color: #9a73bc; background: #75558a22; }
+.track-row .credit { min-width: 0; overflow-wrap: anywhere; }
+.track-row strong { display: inline; }
+.track-row small { display: block; color: var(--quiet); margin-top: 3px; }
+.track-row .actions { display: flex; gap: 4px; flex-wrap: wrap; justify-content: end; }
+.track-row button { padding: 4px 7px; min-height: 28px; font-size: .82rem; }
+.track-row .order { margin-right: 6px; font-variant-numeric: tabular-nums; color: #c5a9df; }
+dialog { color: var(--text); background: var(--panel); border: 1px solid #8b719f; border-radius: 13px; width: min(460px,calc(100vw - 30px)); padding: 16px; }
+dialog::backdrop { background: #060410bd; }
+.dialog-actions { display: flex; justify-content: end; gap: 8px; }
+#add-feedback { min-height: 1.25em; }
+@media (max-width: 485px) {
+  main,.masthead { padding-left: 10px; padding-right: 10px; }
+  .track-row { grid-template-columns: 1fr; }
+  .track-row .actions { justify-content: start; }
+}

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catnap Media Board</title>
+  <link rel="stylesheet" href="presentation-panel.css">
+  <link rel="stylesheet" href="stage-map.css">
+  <link rel="stylesheet" href="media-board.css">
+<link rel="stylesheet" href="control-launch.css"><script defer src="control-launch.js"></script></head>
+<body>
+  <div class="board-controls">
+    <header>
+      <p class="eyebrow" id="build-label">CATNAP THEATRE</p>
+      <div class="board-heading">
+        <h1>Media Board</h1>
+        <button id="focus-theatre" type="button" disabled>Show linked Theatre</button>
+      </div>
+      <p id="source">Linking to Theatre…</p>
+    </header>
+    <section class="board-layout">
+      <label>Layout preset
+        <select id="layout" disabled>
+          <option value="duet">Artwork + lyrics</option>
+          <option value="lineup">Playlist + artwork + lyrics</option>
+          <option value="art">Artwork focus</option>
+          <option value="details">Song details</option>
+          <option value="art-showcase">Large artwork + playlist + visual</option>
+          <option value="lyrics-stage">Lyrics + visual stage</option>
+          <option value="playlist-stage">Playlist + visual stage</option>
+          <option value="dual-stage">Both lower stages</option>
+        </select>
+      </label>
+      <label class="check"><input id="hideTrackCredits" type="checkbox" disabled>Hide title and artist</label>
+    </section>
+    <section class="stage-controls" aria-labelledby="stage-destinations-label">
+      <div class="stage-toolbar">
+        <h2 id="stage-destinations-label">Visual stages</h2>
+        <div class="library-actions">
+          <button id="stage-wipe" type="button" disabled>Wipe</button>
+          <button id="stage-reset" type="button" disabled>Wipe to reset</button>
+        </div>
+      </div>
+      <div id="stage-map" role="group" aria-label="Toggle Theatre stages"></div>
+      <p id="status" role="status" aria-live="polite">Choose a pad to pick its stage.</p>
+    </section>
+    <section class="board-filters" aria-label="Filter visuals">
+      <div class="filter-row">
+        <label class="search">Find visual<input id="search" type="search" placeholder="Name, performer, instrument, keyword…"></label>
+        <label>Orientation
+          <select id="orientation-filter">
+            <option value="all">All orientations</option><option value="portrait">Portrait</option>
+            <option value="landscape">Landscape</option><option value="square">Square</option>
+            <option value="unknown">Unmeasured</option>
+          </select>
+        </label>
+        <label>Media
+          <select id="media-filter">
+            <option value="all">All media</option><option value="video">Videos</option>
+            <option value="still">Still images</option><option value="animated">GIFs and animations</option>
+          </select>
+        </label>
+        <label>Sort
+          <select id="sort"><option value="group">Group and name</option><option value="newest">Newest added</option></select>
+        </label>
+      </div>
+      <nav id="groups" aria-label="Visual groups"></nav>
+      <p id="library-info" class="small"></p>
+      <p id="measurement-status" class="small" role="status" hidden></p>
+    </section>
+  </div>
+  <div class="board-scroll" tabindex="0" aria-label="Browse visual pads">
+    <details class="deck-shortcuts" id="deck-shortcuts">
+      <summary>Stream Deck and keyboard shortcuts</summary>
+      <p>In a pad’s <strong>Edit</strong> menu, choose a shortcut and stage. Assign a key in browser shortcuts, then set that same key in your deck’s Hotkey action.</p>
+      <div class="library-actions">
+        <button id="arm-shortcuts" type="button" aria-pressed="false" disabled>Arm for this Theatre</button>
+        <button id="browser-shortcuts" type="button">Open browser shortcuts</button>
+      </div>
+      <p id="shortcut-state" class="small" role="status">Shortcuts are off.</p>
+    </details>
+    <section class="visual-library">
+      <div class="library-toolbar">
+        <label>Group for new files<input id="import-group" maxlength="50" value="My visuals"></label>
+        <div class="library-actions">
+          <button id="add" type="button">+ Copy files</button>
+        </div>
+        <input id="files" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" hidden>
+      </div>
+      <div id="pads" class="pads"></div>
+      <p id="empty" class="empty">Add images or muted videos to make reusable pads.</p>
+    </section>
+    <details>
+      <summary>About saved media</summary>
+      <p><strong>Copy files</strong> saves media in this browser profile, up to 512 MiB per file and 2 GiB or 240 copies per library.</p>
+      <p>PNG, JPEG, WebP, GIF, MP4 and WebM. Stage videos are muted. Playback depends on browser codec support.</p>
+      <button id="clear-all" type="button" disabled>Clear all visuals</button>
+    </details>
+  </div>
+  <dialog id="choose-stage" aria-labelledby="choose-title">
+    <div class="dialog-fields">
+      <h2 id="choose-title">Show visual</h2>
+      <p id="choose-pad-name"></p>
+      <div id="choose-map" role="group" aria-label="Choose a Theatre stage"></div>
+      <div class="stage-options">
+        <label>Full stage size<select id="full-size"><option value="100">Full screen</option><option value="80">80% of Theatre</option></select></label>
+        <label class="check"><input id="pad-wipe" type="checkbox">Take with wipe</label>
+      </div>
+      <p id="choose-error" class="small" role="status" hidden></p>
+      <button id="cancel-stage" type="button">Cancel</button>
+    </div>
+  </dialog>
+  <dialog id="edit">
+    <form method="dialog" id="edit-form" class="dialog-fields">
+      <h2>Edit visual pad</h2>
+      <label>Pad name<input id="edit-name" required maxlength="80"></label>
+      <label>Group<input id="edit-group" required maxlength="50"></label>
+      <label>Keywords<input id="edit-tags" placeholder="guitar, jazz, Inara" maxlength="600"></label>
+      <label>Image fit<select id="edit-fit"><option value="contain">Fit whole media</option><option value="cover">Fill the cell · crop edges</option></select></label>
+      <label class="check"><input id="edit-loop" type="checkbox" checked>Loop video</label>
+      <label class="check"><input id="edit-favorite" type="checkbox">Favorite</label>
+      <div class="deck-fields">
+        <label>Deck shortcut<select id="edit-shortcut"><option value="">None</option></select></label>
+        <label>Shortcut stage<select id="edit-shortcut-stage"></select></label>
+      </div>
+      <div class="row"><button id="save-edit" type="submit" class="primary">Save pad</button><button id="cancel-edit" type="button">Cancel</button></div>
+      <button id="delete" type="button">Remove from board</button>
+    </form>
+  </dialog>
+  <script src="stage-layout.js"></script>
+  <script src="stage-map.js"></script>
+  <script src="media-library.js"></script>
+  <template id="media-tab-heading">
+    <img src="assets/icons/theatre-48.png" width="28" height="28" alt="">
+    <div class="media-brand"><strong>Catnap Theatre</strong></div>
+    <nav class="media-nav" aria-label="Theatre controls">
+      <button id="media-tab-controls" type="button" data-media-controls>Controls ↗</button>
+    </nav>
+    <p id="media-tab-notice" role="status" hidden></p>
+  </template>
+  <script src="media-board.js"></script>
+  <script src="media-tab.js"></script>
+</body>
+</html>
